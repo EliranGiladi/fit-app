@@ -1,4 +1,5 @@
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { GeminiService } from './gemini.service';
 
@@ -9,28 +10,31 @@ import { analyzeMeal } from '../../agents/gemini/gemini';
 
 describe('GeminiService', () => {
   let service: GeminiService;
-  const originalKey = process.env.GEMINI_API_KEY;
+  let config: { get: jest.Mock };
 
   beforeEach(async () => {
-    process.env.GEMINI_API_KEY = 'test-key';
     (analyzeMeal as jest.Mock).mockReset();
+    config = {
+      get: jest.fn((key: string) => {
+        const values: Record<string, string> = {
+          GEMINI_API_KEY: 'test-key',
+          GEMINI_MODEL: 'gemini-3.5-flash-lite',
+        };
+        return values[key];
+      }),
+    };
     const moduleRef = await Test.createTestingModule({
-      providers: [GeminiService],
+      providers: [
+        GeminiService,
+        { provide: ConfigService, useValue: config },
+      ],
     }).compile();
     service = moduleRef.get(GeminiService);
   });
 
-  afterEach(() => {
-    if (originalKey === undefined) {
-      delete process.env.GEMINI_API_KEY;
-    } else {
-      process.env.GEMINI_API_KEY = originalKey;
-    }
-  });
-
   it('reports enabled only when a key is configured', () => {
     expect(service.isEnabled()).toBe(true);
-    delete process.env.GEMINI_API_KEY;
+    config.get.mockImplementation(() => undefined);
     expect(service.isEnabled()).toBe(false);
   });
 
@@ -51,6 +55,10 @@ describe('GeminiService', () => {
       { name: 'Rice', calories: 195 },
       { name: 'Egg', calories: 78 },
     ]);
+    expect(analyzeMeal).toHaveBeenCalledWith('rice and egg', {
+      apiKey: 'test-key',
+      model: 'gemini-3.5-flash-lite',
+    });
   });
 
   it('throws when no valid items are returned', async () => {
@@ -59,7 +67,7 @@ describe('GeminiService', () => {
   });
 
   it('throws when the Gemini key is missing', async () => {
-    delete process.env.GEMINI_API_KEY;
+    config.get.mockImplementation(() => undefined);
     await expect(service.estimateMeal('rice')).rejects.toThrow(ServiceUnavailableException);
     expect(analyzeMeal).not.toHaveBeenCalled();
   });

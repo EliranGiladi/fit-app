@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { analyzeMeal, type GeminiMealAnalysis } from '../../agents/gemini/gemini';
 
 export interface EstimatedMealItem {
@@ -14,18 +15,24 @@ const MAX_CALORIES = 10000;
 export class GeminiService {
   private readonly logger = new Logger(GeminiService.name);
 
+  constructor(private readonly config: ConfigService) {}
+
   isEnabled(): boolean {
-    return Boolean(process.env.GEMINI_API_KEY);
+    return Boolean(this.config.get<string>('GEMINI_API_KEY'));
   }
 
   async estimateMeal(description: string): Promise<EstimatedMealItem[]> {
-    if (!this.isEnabled()) {
+    const apiKey = this.config.get<string>('GEMINI_API_KEY');
+    if (!apiKey) {
       throw new ServiceUnavailableException('AI meal estimation is not configured');
     }
 
     let analysis: GeminiMealAnalysis;
     try {
-      analysis = await analyzeMeal(description);
+      analysis = await analyzeMeal(description, {
+        apiKey,
+        model: this.config.get<string>('GEMINI_MODEL') || undefined,
+      });
     } catch (error) {
       this.logger.warn(`Gemini meal estimation failed: ${error instanceof Error ? error.message : String(error)}`);
       throw new BadRequestException('Could not estimate calories for this meal');

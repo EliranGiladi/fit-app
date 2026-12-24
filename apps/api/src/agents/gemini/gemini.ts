@@ -63,8 +63,15 @@ async function requestMealAnalysis(input: string, client: GoogleGenAI, model: st
   return JSON.parse(response.text ?? "null") as GeminiMealAnalysis;
 }
 
-export async function analyzeMeal(input: string, client: GoogleGenAI = createGeminiClient()): Promise<GeminiMealAnalysis> {
-  const model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
+export interface AnalyzeMealOptions {
+  client?: GoogleGenAI;
+  apiKey?: string;
+  model?: string;
+}
+
+export async function analyzeMeal(input: string, options: AnalyzeMealOptions = {}): Promise<GeminiMealAnalysis> {
+  const client = options.client ?? createGeminiClient(options.apiKey);
+  const model = options.model ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
   return requestMealAnalysis(input, client, model);
 }
 
