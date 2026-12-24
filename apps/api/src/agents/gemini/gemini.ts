@@ -1,12 +1,36 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import "dotenv/config";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-async function analyzeMeal(input: string) {
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash-lite",
-    contents: `נתח את הארוחה הבאה (עברית, אנגלית או שילוב) והחזר הערכת קלוריות ומאקרו: "${input}"`,
+export interface GeminiMealItem {
+  name: string;
+  estimated_grams: number;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export interface GeminiMealAnalysis {
+  items: GeminiMealItem[];
+  total_calories: number;
+  total_protein: number;
+  total_carbs: number;
+  total_fat: number;
+}
+
+export function createGeminiClient(apiKey: string = process.env.GEMINI_API_KEY ?? ""): GoogleGenAI {
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not set");
+  }
+  return new GoogleGenAI({ apiKey });
+}
+
+async function requestMealAnalysis(input: string, client: GoogleGenAI, model: string): Promise<GeminiMealAnalysis> {
+  const response = await client.models.generateContent({
+    model,
+    contents: `Estimate the items of the meal described below (English, Hebrew, or a mix) and return the estimated calories and macros: "${input}"`,
     config: {
       responseMimeType: "application/json",
       responseSchema: {
@@ -37,7 +61,24 @@ async function analyzeMeal(input: string) {
     },
   });
 
-  console.log(response.text);
+  return JSON.parse(response.text ?? "null") as GeminiMealAnalysis;
 }
 
-analyzeMeal("2 ביצים קשות ו-150g chicken breast");
+export async function analyzeMeal(input: string, client: GoogleGenAI = createGeminiClient()): Promise<GeminiMealAnalysis> {
+  const model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
+  return requestMealAnalysis(input, client, model);
+}
+
+if (require.main === module) {
+  const input = process.argv.slice(2).join(" ");
+  if (!input) {
+    console.error('usage: npx tsx apps/api/src/agents/gemini/gemini.ts "2 chicken breasts -150g"');
+  } else {
+    analyzeMeal(input)
+      .then((analysis) => console.log(JSON.stringify(analysis, null, 2)))
+      .catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+      });
+  }
+}
