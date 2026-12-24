@@ -1,13 +1,14 @@
-import { HEADER_CONSTANTS } from '../../constants/headerConstants'
-import { Link, useNavigate } from 'react-router-dom';
+﻿import { Link, useNavigate } from 'react-router-dom';
 import logo from './../../assets/logo.svg'
 import { useAuth } from '../../context/Context';
+import { useLanguage } from '../../context/LanguageContext';
 import { logOut } from '../../api/users';
 import './headerStyle.scss'
 
 const Header = () => {
 
   const { userRole, setUserRole } = useAuth();
+  const { t, lang, setLang } = useLanguage();
   const navigate = useNavigate();
 
   const isLogIn = userRole !== null && userRole !== undefined;
@@ -18,28 +19,41 @@ const Header = () => {
     navigate('/');
   }
 
+  const toggleLanguage = () => {
+    setLang(lang === 'he' ? 'en' : 'he');
+  }
+
   return (
     <header className='header-container'>
       <nav className='header-nav-bar'>
         <Link to='/' className='brand'>
           <img src={logo} alt='Fit logo' />
-          <span className='brand-title'>{HEADER_CONSTANTS.title}</span>
+          <span className='brand-title'>{t.header.title}</span>
         </Link>
         <div className='nav-links'>
+          <button
+            type='button'
+            className='nav-link nav-link-button nav-link-lang'
+            onClick={toggleLanguage}
+            aria-label={t.header.language}
+            title={t.header.language}
+          >
+            {lang === 'he' ? 'EN' : 'עב'}
+          </button>
           {!isLogIn
             ?
             <>
-              <Link to='/signup' className='nav-link nav-link-cta'>{HEADER_CONSTANTS.signUp}</Link>
-              <Link to='/login' className='nav-link'>{HEADER_CONSTANTS.login}</Link>
+              <Link to='/signup' className='nav-link nav-link-cta'>{t.header.signUp}</Link>
+              <Link to='/login' className='nav-link'>{t.header.login}</Link>
             </>
             :
             <>
-              <Link to='/dashboard' className='nav-link'>{HEADER_CONSTANTS.dashboard}</Link>
+              <Link to='/dashboard' className='nav-link'>{t.header.dashboard}</Link>
               {userRole === 'admin' &&
-                <Link to='/adminPanel' className='nav-link'>{HEADER_CONSTANTS.managementPage}</Link>
+                <Link to='/adminPanel' className='nav-link'>{t.header.managementPage}</Link>
               }
               <button type='button' className='nav-link nav-link-button' onClick={handleLogout}>
-                {HEADER_CONSTANTS.signout}
+                {t.header.signout}
               </button>
             </>
           }

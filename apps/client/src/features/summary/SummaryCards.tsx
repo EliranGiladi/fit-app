@@ -1,5 +1,5 @@
-import type { DailySummary } from "@fit/types";
-import { DASHBOARD_CONSTANTS } from "../../constants/dashboardConstants";
+﻿import type { DailySummary } from "@fit/types";
+import { useLanguage } from "../../context/LanguageContext";
 import './summaryCardsStyle.scss'
 
 interface IProps {
@@ -8,8 +8,10 @@ interface IProps {
 
 const SummaryCards = ({ summary }: IProps) => {
 
-    const labels = DASHBOARD_CONSTANTS.summary;
+    const { t, lang } = useLanguage();
+    const labels = t.dashboard.summary;
     const isOverBudget = summary.remaining_calories < 0;
+    const locale = lang === 'he' ? 'he-IL' : 'en-US';
 
     const cards = [
         { label: labels.allowance, value: summary.daily_allowance, tone: 'allowance' },
@@ -20,17 +22,17 @@ const SummaryCards = ({ summary }: IProps) => {
     return (
         <section className='summary-grid'>
             {cards.map((card) => (
-                <div key={card.label} className={`summary-card summary-card-${card.tone}`}>
+                <div key={card.tone} className={`summary-card summary-card-${card.tone}`}>
                     <span className='summary-label'>{card.label}</span>
                     <strong className='summary-value'>
-                        {card.value.toLocaleString()} <small>{labels.unit}</small>
+                        {card.value.toLocaleString(locale)} <small>{labels.unit}</small>
                     </strong>
                 </div>
             ))}
             <div className={`summary-card summary-card-remaining ${isOverBudget ? 'summary-card-over' : ''}`}>
                 <span className='summary-label'>{isOverBudget ? labels.over : labels.remaining}</span>
                 <strong className='summary-value'>
-                    {Math.abs(summary.remaining_calories).toLocaleString()} <small>{labels.unit}</small>
+                    {Math.abs(summary.remaining_calories).toLocaleString(locale)} <small>{labels.unit}</small>
                 </strong>
             </div>
         </section>

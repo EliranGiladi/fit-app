@@ -1,4 +1,5 @@
-import { IoIosClose } from "react-icons/io";
+﻿import { IoIosClose } from "react-icons/io";
+import { useLanguage } from "../../context/LanguageContext";
 import './popupStyle.scss'
 
 interface Iprops {
@@ -9,9 +10,11 @@ interface Iprops {
 }
 
 const Popup = ({ children, open, onClose, className }: Iprops) => {
+    const { t } = useLanguage();
+
     return (
         <dialog open={open} className={className}>
-            <button className='close-btn' onClick={onClose} aria-label='close'>
+            <button className='close-btn' onClick={onClose} aria-label={t.popup.close}>
                 <IoIosClose size={26} />
             </button>
             <div className='content'>

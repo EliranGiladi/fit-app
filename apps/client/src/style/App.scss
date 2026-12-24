@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap");
+﻿@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap");
 
 *,
 *::before,
@@ -53,7 +53,7 @@ p {
 input,
 select {
     font-family: "Lato", sans-serif;
-    text-align: left;
+    text-align: start;
 }
 
 :root {
@@ -65,3 +65,35 @@ select {
     --surface-soft: #f4fbf8;
     --border-soft: rgba(18, 161, 122, 0.18);
 }
+
+html[dir="rtl"] body,
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea {
+    font-family: "Heebo", "Lato", sans-serif;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 {
+    font-family: "Heebo", "Playfair Display", serif;
+}
+
+html[dir="rtl"] .btn-icon {
+    transform: scaleX(-1);
+}
+
+html[dir="rtl"] .table-wrapper button svg {
+    transform: scaleX(-1);
+}
+
+html[dir="rtl"] .input-icon {
+    left: auto;
+    right: 16px;
+}
+
+html[dir="rtl"] .auth-form .input-group input {
+    padding: 12px 44px 12px 16px;
+}
+

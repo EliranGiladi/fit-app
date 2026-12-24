@@ -1,23 +1,36 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { UserOut } from "@fit/types";
 import Header from "../../../../layout/header/Header";
 import Table from "../../../../components/table/Table";
 import { getAllUsers } from "../../../../api/users";
-import { USERS_TABLE_CONSTANTS } from "../../../../constants/usersTableConstants";
+import { useLanguage } from "../../../../context/LanguageContext";
 import './usersTableStyle.scss'
 
 const UsersTable = () => {
 
     const [users, setUsers] = useState<UserOut[]>([]);
+    const { t } = useLanguage();
 
     const COLUMNS = useMemo<ColumnDef<UserOut>[]>(
-        () =>
-            USERS_TABLE_CONSTANTS.columns.map((col) => ({
-                ...col,
-                cell: ({ getValue }) => <p>{String(getValue())}</p>
-            })),
-        []
+        () => [
+            {
+                accessorKey: 'id',
+                header: t.usersTable.columns.id,
+                cell: ({ getValue }) => <p>{String(getValue())}</p>,
+            },
+            {
+                accessorKey: 'email',
+                header: t.usersTable.columns.email,
+                cell: ({ getValue }) => <p>{String(getValue())}</p>,
+            },
+            {
+                accessorKey: 'user_role',
+                header: t.usersTable.columns.user_role,
+                cell: ({ getValue }) => <p>{String(getValue())}</p>,
+            },
+        ],
+        [t]
     );
 
     useEffect(() => {
@@ -35,12 +48,12 @@ const UsersTable = () => {
         <>
             <Header />
             <div className='admin-table-container'>
-                <h1>{USERS_TABLE_CONSTANTS.title}</h1>
+                <h1>{t.usersTable.title}</h1>
                 <Table
                     data={users}
                     columns={COLUMNS}
-                    defaultColumn={USERS_TABLE_CONSTANTS.defaultColumn}
-                    pageSize={USERS_TABLE_CONSTANTS.pageSize}
+                    defaultColumn={{ size: 220 }}
+                    pageSize={8}
                 />
             </div>
         </>

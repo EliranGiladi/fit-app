@@ -1,6 +1,6 @@
-import type { Table } from "@tanstack/react-table";
+﻿import type { Table } from "@tanstack/react-table";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io"
-import { TABLE_PAGINATION_CONSTANTS } from "../../constants/tablePaginationConstants";
+import { useLanguage } from "../../context/LanguageContext";
 import './tableStyle.scss'
 
 type Props<T> = {
@@ -8,12 +8,14 @@ type Props<T> = {
 };
 
 const TablePagination = <T,>({ table }: Props<T>) => {
+    const { t } = useLanguage();
+
     return (
         <>
             <span>
-                {TABLE_PAGINATION_CONSTANTS.page}
+                {t.tablePagination.page}
                 {table.getState().pagination.pageIndex + 1}
-                {TABLE_PAGINATION_CONSTANTS.of}
+                {t.tablePagination.of}
                 {table.getPageCount()}
             </span>
             <div>

@@ -1,16 +1,18 @@
-import { FOOTER_CONSTANTS } from '../../constants/footerConstants';
+﻿import { useLanguage } from '../../context/LanguageContext';
 import './footerStyle.scss';
 
 const Footer = () => {
+    const { t } = useLanguage();
+
     return (
         <footer className='footer-container'>
             <div className='footer-description'>
-                <h1>{FOOTER_CONSTANTS.title}</h1>
+                <h1>{t.footer.title}</h1>
                 <span className='footer-accent' />
-                <p>{FOOTER_CONSTANTS.description}</p>
+                <p>{t.footer.description}</p>
             </div>
             <div className='footer-bottom'>
-                <p>{FOOTER_CONSTANTS.copyright}</p>
+                <p>{t.footer.copyright(new Date().getFullYear())}</p>
             </div>
         </footer>
     )
