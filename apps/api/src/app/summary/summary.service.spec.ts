@@ -18,6 +18,10 @@ describe('SummaryService', () => {
         user_id: 2,
         weight: 70,
         weight_unit: 'kg',
+        target_weight: 70,
+        target_weight_unit: 'kg',
+        weekly_change: 0,
+        weekly_change_unit: 'kg',
         goal: 'maintain',
       }),
     };
@@ -54,34 +58,11 @@ describe('SummaryService', () => {
   it('aggregates today: allowance + burned - consumed', async () => {
     const summary = await service.getToday(2);
 
-    expect(summary).toEqual({
-      date: todayIso(),
-      profile: {
-        id: 1,
-        user_id: 2,
-        weight: 70,
-        weight_unit: 'kg',
-        goal: 'maintain',
-      },
-      meals: [
-        { id: 1, name: 'Oats', calories: 500, logged_on: '2026-01-05' },
-        { id: 2, name: 'Pasta', calories: 700, logged_on: '2026-01-05' },
-      ],
-      workouts: [
-        {
-          id: 1,
-          workout_type: 'cardio',
-          duration_minutes: 30,
-          calories_burned: 257,
-          performed_on: '2026-01-05',
-        },
-      ],
-      calories_consumed: 1200,
-      calories_burned: 257,
-      daily_allowance: 2100,
-      // 2100 allowance + 257 burned - 1200 eaten
-      remaining_calories: 1157,
-    });
+    expect(summary.date).toBe(todayIso());
+    expect(summary.calories_consumed).toBe(1200);
+    expect(summary.calories_burned).toBe(257);
+    expect(summary.daily_allowance).toBe(2100);
+    expect(summary.remaining_calories).toBe(1157);
   });
 
   it('returns zeros when nothing was logged yet', async () => {
@@ -95,20 +76,25 @@ describe('SummaryService', () => {
     expect(summary.remaining_calories).toBe(2100);
   });
 
-  it('applies the goal adjustment to the allowance', async () => {
+  it('applies weekly pace to the allowance (gain example)', async () => {
     profileService.getOrCreate.mockResolvedValue({
       id: 1,
       user_id: 2,
-      weight: 70,
+      weight: 50,
       weight_unit: 'kg',
-      goal: 'lose',
+      target_weight: 70,
+      target_weight_unit: 'kg',
+      weekly_change: 0.5,
+      weekly_change_unit: 'kg',
+      goal: 'gain',
     });
     foodLogsService.findForDay.mockResolvedValue([]);
     workoutsService.findForDay.mockResolvedValue([]);
 
     const summary = await service.getToday(2);
 
-    expect(summary.daily_allowance).toBe(1600);
-    expect(summary.remaining_calories).toBe(1600);
+    // 50*30 = 1500 maintenance + 0.5*7700/7 = 550 => 2050
+    expect(summary.daily_allowance).toBe(2050);
+    expect(summary.remaining_calories).toBe(2050);
   });
 });

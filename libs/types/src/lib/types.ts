@@ -25,11 +25,14 @@ export interface TokenPayload {
   role: UserRole;
 }
 
-/** Profile form payload: current weight (kg/lbs) + goal */
+/** Profile form payload: current weight + target + weekly pace */
 export interface IProfile {
   weight: number;
   weight_unit: WeightUnit;
-  goal: FitnessGoal;
+  target_weight: number;
+  target_weight_unit: WeightUnit;
+  weekly_change: number;
+  weekly_change_unit: WeightUnit;
 }
 
 /** Profile as returned by the API (snake_case wire names) */
@@ -38,6 +41,10 @@ export interface ProfileOut {
   user_id: number;
   weight: number;
   weight_unit: WeightUnit;
+  target_weight: number;
+  target_weight_unit: WeightUnit;
+  weekly_change: number;
+  weekly_change_unit: WeightUnit;
   goal: FitnessGoal;
 }
 

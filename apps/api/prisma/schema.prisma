@@ -1,8 +1,3 @@
-// Prisma schema for the Fit API (PostgreSQL).
-//
-// Table/column names stay snake_case (mapped from the camelCase Prisma fields)
-// so the database shape is unchanged for existing SQL and Supabase tooling.
-
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -15,14 +10,14 @@ datasource db {
 }
 
 model User {
-  id           Int            @id @default(autoincrement())
-  email        String         @unique(map: "ux_users_email") @db.VarChar(255)
-  passwordHash String         @map("password_hash") @db.VarChar(255)
-  userRole     String         @default("user") @map("user_role") @db.VarChar(20)
+  id            Int            @id @default(autoincrement())
+  email         String         @unique(map: "ux_users_email") @db.VarChar(255)
+  passwordHash  String         @map("password_hash") @db.VarChar(255)
+  userRole      String         @default("user") @map("user_role") @db.VarChar(20)
   refreshTokens RefreshToken[]
-  profile      Profile?
-  foodLogs     FoodLog[]
-  workouts     Workout[]
+  profile       Profile?
+  foodLogs      FoodLog[]
+  workouts      Workout[]
 
   @@map("users")
 }
@@ -41,13 +36,20 @@ model RefreshToken {
 }
 
 model Profile {
-  id         Int    @id @default(autoincrement())
-  userId     Int    @unique @map("user_id")
-  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id               Int    @id @default(autoincrement())
+  userId           Int    @unique @map("user_id")
+  user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Current body weight, stored in the unit the user chose
-  weight     Float  @default(70)
-  weightUnit String @default("kg") @map("weight_unit") @db.VarChar(4)
-  goal       String @default("maintain") @db.VarChar(10)
+  weight           Float  @default(70)
+  weightUnit       String @default("kg") @map("weight_unit") @db.VarChar(4)
+  /// Target body weight the user wants to reach
+  targetWeight     Float  @default(70) @map("target_weight")
+  targetWeightUnit String @default("kg") @map("target_weight_unit") @db.VarChar(4)
+  /// How much weight to change per week (magnitude)
+  weeklyChange     Float  @default(0) @map("weekly_change")
+  weeklyChangeUnit String @default("kg") @map("weekly_change_unit") @db.VarChar(4)
+  /// Derived direction: lose | maintain | gain
+  goal             String @default("maintain") @db.VarChar(10)
 
   @@map("profiles")
 }

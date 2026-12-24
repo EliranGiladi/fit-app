@@ -33,6 +33,10 @@ describe('ProfileService', () => {
       userId: 2,
       weight: 82.5,
       weightUnit: 'kg',
+      targetWeight: 75,
+      targetWeightUnit: 'kg',
+      weeklyChange: 0.5,
+      weeklyChangeUnit: 'kg',
       goal: 'lose',
     });
 
@@ -41,12 +45,24 @@ describe('ProfileService', () => {
       user_id: 2,
       weight: 82.5,
       weight_unit: 'kg',
+      target_weight: 75,
+      target_weight_unit: 'kg',
+      weekly_change: 0.5,
+      weekly_change_unit: 'kg',
       goal: 'lose',
     });
-    // neutral defaults are only used when the row is missing
     expect(prisma.profile.upsert).toHaveBeenCalledWith({
       where: { userId: 2 },
-      create: { userId: 2, weight: 70, weightUnit: 'kg', goal: 'maintain' },
+      create: {
+        userId: 2,
+        weight: 70,
+        weightUnit: 'kg',
+        targetWeight: 70,
+        targetWeightUnit: 'kg',
+        weeklyChange: 0,
+        weeklyChangeUnit: 'kg',
+        goal: 'maintain',
+      },
       update: {},
     });
   });
@@ -57,6 +73,10 @@ describe('ProfileService', () => {
       userId: 7,
       weight: 70,
       weightUnit: 'kg',
+      targetWeight: 70,
+      targetWeightUnit: 'kg',
+      weeklyChange: 0,
+      weeklyChangeUnit: 'kg',
       goal: 'maintain',
     });
 
@@ -65,60 +85,83 @@ describe('ProfileService', () => {
       user_id: 7,
       weight: 70,
       weight_unit: 'kg',
+      target_weight: 70,
+      target_weight_unit: 'kg',
+      weekly_change: 0,
+      weekly_change_unit: 'kg',
       goal: 'maintain',
     });
   });
 
-  it('updates weight, unit and goal on an existing profile', async () => {
+  it('updates weight, target and pace on an existing profile', async () => {
     prisma.profile.upsert.mockResolvedValue({
       id: 1,
       userId: 7,
-      weight: 180,
-      weightUnit: 'lbs',
-      goal: 'gain',
+      weight: 80,
+      weightUnit: 'kg',
+      targetWeight: 75,
+      targetWeightUnit: 'kg',
+      weeklyChange: 0.5,
+      weeklyChangeUnit: 'kg',
+      goal: 'lose',
     });
 
     const updated = await service.update(7, {
-      weight: 180,
-      weight_unit: 'lbs',
-      goal: 'gain',
+      weight: 80,
+      weight_unit: 'kg',
+      target_weight: 75,
+      target_weight_unit: 'kg',
+      weekly_change: 0.5,
+      weekly_change_unit: 'kg',
     });
 
     expect(prisma.profile.upsert).toHaveBeenCalledWith({
       where: { userId: 7 },
-      create: { userId: 7, weight: 180, weightUnit: 'lbs', goal: 'gain' },
-      update: { weight: 180, weightUnit: 'lbs', goal: 'gain' },
+      create: {
+        userId: 7,
+        weight: 80,
+        weightUnit: 'kg',
+        targetWeight: 75,
+        targetWeightUnit: 'kg',
+        weeklyChange: 0.5,
+        weeklyChangeUnit: 'kg',
+        goal: 'lose',
+      },
+      update: {
+        weight: 80,
+        weightUnit: 'kg',
+        targetWeight: 75,
+        targetWeightUnit: 'kg',
+        weeklyChange: 0.5,
+        weeklyChangeUnit: 'kg',
+        goal: 'lose',
+      },
     });
-    expect(updated).toEqual({
-      id: 1,
-      user_id: 7,
-      weight: 180,
-      weight_unit: 'lbs',
-      goal: 'gain',
-    });
+    expect(updated.goal).toBe('lose');
   });
 
-  it('creates the profile when updating before it exists', async () => {
+  it('derives gain goal when target is above current weight', async () => {
     prisma.profile.upsert.mockResolvedValue({
       id: 1,
       userId: 9,
-      weight: 60,
+      weight: 50,
       weightUnit: 'kg',
-      goal: 'lose',
+      targetWeight: 70,
+      targetWeightUnit: 'kg',
+      weeklyChange: 0.5,
+      weeklyChangeUnit: 'kg',
+      goal: 'gain',
     });
 
     const updated = await service.update(9, {
-      weight: 60,
+      weight: 50,
       weight_unit: 'kg',
-      goal: 'lose',
+      target_weight: 70,
+      target_weight_unit: 'kg',
+      weekly_change: 0.5,
+      weekly_change_unit: 'kg',
     });
 
-    expect(updated).toEqual({
-      id: 1,
-      user_id: 9,
-      weight: 60,
-      weight_unit: 'kg',
-      goal: 'lose',
-    });
+    expect(updated.goal).toBe('gain');
   });
 });

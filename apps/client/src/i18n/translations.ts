@@ -100,13 +100,18 @@ export const translations = {
       },
       profile: {
         title: 'Your profile',
-        subtitle: 'Weight and goal drive your daily allowance.',
+        subtitle: 'Set your current weight, target, and weekly pace to calculate your daily calories.',
         weightLabel: 'Current weight',
+        targetWeightLabel: 'Target weight',
         unitLabel: 'Unit',
-        goalLabel: 'Goal',
+        weeklyChangeLabel: 'Weekly change',
+        weeklyChangeHint: 'How much you want to gain/lose per week (0 to keep weight).',
         save: 'Update budget',
         saved: 'Profile updated',
         saveError: 'Could not update profile',
+        dailyNeed: 'You need about',
+        perDay: 'kcal per day',
+        toReach: 'to reach your goal.',
       },
       meals: {
         title: 'Meals',
@@ -224,7 +229,7 @@ export const translations = {
           {
             title: 'קובעים בסיס',
             description:
-              'הזינו את המשקל הנוכחי בק"ג או בליברות ובחרו מטרה — ירידה, שמירה או עלייה. Fit הופך את זה לתקציב הקלוריות היומי שלכם.',
+              'הזינו משקל נוכחי, משקל יעד וקצב שבועי. Fit יהפוך את זה לתקציב קלוריות יומי.',
           },
           {
             title: 'רושמים ארוחות',
@@ -276,13 +281,18 @@ export const translations = {
       },
       profile: {
         title: 'הפרופיל שלכם',
-        subtitle: 'המשקל והמטרה קובעים את התקציב היומי.',
+        subtitle: 'הגדירו משקל נוכחי, יעד וקצב שבועי כדי לחשב את הקלוריות היומיות.',
         weightLabel: 'משקל נוכחי',
+        targetWeightLabel: 'משקל יעד',
         unitLabel: 'יחידה',
-        goalLabel: 'מטרה',
+        weeklyChangeLabel: 'שינוי שבועי',
+        weeklyChangeHint: 'כמה אתם רוצים להעלות/להוריד בשבוע (0 לשמירה על המשקל).',
         save: 'עדכון תקציב',
         saved: 'הפרופיל עודכן',
         saveError: 'לא ניתן לעדכן את הפרופיל',
+        dailyNeed: 'אתם צריכים בערך',
+        perDay: 'קק"ל ליום',
+        toReach: 'כדי להגיע ליעד.',
       },
       meals: {
         title: 'ארוחות',

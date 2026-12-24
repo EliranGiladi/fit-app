@@ -35,7 +35,10 @@ export class SummaryService {
     const allowance = dailyAllowance(
       profile.weight,
       profile.weight_unit,
-      profile.goal,
+      profile.target_weight,
+      profile.target_weight_unit,
+      profile.weekly_change,
+      profile.weekly_change_unit,
     );
 
     return {

@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { FitnessGoal, ProfileOut, WeightUnit } from '@fit/types';
+import type { ProfileOut, WeightUnit } from '@fit/types';
 import type { Profile } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { deriveGoal } from '../summary/calorie-calculator';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 const DEFAULT_WEIGHT = 70;
-const DEFAULT_WEIGHT_UNIT: WeightUnit = 'kg';
-const DEFAULT_GOAL: FitnessGoal = 'maintain';
+const DEFAULT_UNIT: WeightUnit = 'kg';
 
 function toOut(profile: Profile): ProfileOut {
   return {
@@ -14,8 +14,16 @@ function toOut(profile: Profile): ProfileOut {
     user_id: profile.userId,
     weight: Number(profile.weight),
     weight_unit: profile.weightUnit as WeightUnit,
-    goal: profile.goal as FitnessGoal,
+    target_weight: Number(profile.targetWeight),
+    target_weight_unit: profile.targetWeightUnit as WeightUnit,
+    weekly_change: Number(profile.weeklyChange),
+    weekly_change_unit: profile.weeklyChangeUnit as WeightUnit,
+    goal: profile.goal as ProfileOut['goal'],
   };
+}
+
+function goalFromDto(dto: UpdateProfileDto) {
+  return deriveGoal(dto.weight, dto.weight_unit, dto.target_weight, dto.target_weight_unit);
 }
 
 @Injectable()
@@ -32,8 +40,12 @@ export class ProfileService {
       create: {
         userId,
         weight: DEFAULT_WEIGHT,
-        weightUnit: DEFAULT_WEIGHT_UNIT,
-        goal: DEFAULT_GOAL,
+        weightUnit: DEFAULT_UNIT,
+        targetWeight: DEFAULT_WEIGHT,
+        targetWeightUnit: DEFAULT_UNIT,
+        weeklyChange: 0,
+        weeklyChangeUnit: DEFAULT_UNIT,
+        goal: 'maintain',
       },
       update: {},
     });
@@ -41,18 +53,27 @@ export class ProfileService {
   }
 
   async update(userId: number, dto: UpdateProfileDto): Promise<ProfileOut> {
+    const goal = goalFromDto(dto);
     const profile = await this.prisma.profile.upsert({
       where: { userId },
       create: {
         userId,
         weight: dto.weight,
         weightUnit: dto.weight_unit,
-        goal: dto.goal,
+        targetWeight: dto.target_weight,
+        targetWeightUnit: dto.target_weight_unit,
+        weeklyChange: dto.weekly_change,
+        weeklyChangeUnit: dto.weekly_change_unit,
+        goal,
       },
       update: {
         weight: dto.weight,
         weightUnit: dto.weight_unit,
-        goal: dto.goal,
+        targetWeight: dto.target_weight,
+        targetWeightUnit: dto.target_weight_unit,
+        weeklyChange: dto.weekly_change,
+        weeklyChangeUnit: dto.weekly_change_unit,
+        goal,
       },
     });
     return toOut(profile);
