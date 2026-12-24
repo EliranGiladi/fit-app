@@ -21,6 +21,8 @@ import { SummaryController } from './summary/summary.controller';
 import { SummaryService } from './summary/summary.service';
 import { AiController } from './ai/ai.controller';
 import { GeminiService } from './ai/gemini.service';
+import { WeightLogsController } from './weight-logs/weight-logs.controller';
+import { WeightLogsService } from './weight-logs/weight-logs.service';
 import { PrismaService } from './prisma/prisma.service';
 
 /**
@@ -57,6 +59,7 @@ import { PrismaService } from './prisma/prisma.service';
     ProfileController,
     FoodLogsController,
     WorkoutsController,
+    WeightLogsController,
     SummaryController,
     AiController,
     HealthController,
@@ -69,6 +72,7 @@ import { PrismaService } from './prisma/prisma.service';
     ProfileService,
     FoodLogsService,
     WorkoutsService,
+    WeightLogsService,
     SummaryService,
     // Global guard chain: rate limit -> JWT auth -> role checks
     { provide: APP_GUARD, useClass: ThrottlerGuard },

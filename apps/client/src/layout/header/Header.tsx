@@ -49,6 +49,7 @@ const Header = () => {
             :
             <>
               <Link to='/dashboard' className='nav-link'>{t.header.dashboard}</Link>
+              <Link to='/progress' className='nav-link'>{t.header.progress}</Link>
               {userRole === 'admin' &&
                 <Link to='/adminPanel' className='nav-link'>{t.header.managementPage}</Link>
               }

@@ -79,6 +79,22 @@ export interface WorkoutOut {
   performed_on: string;
 }
 
+/** Weight entry form payload */
+export interface IWeightLog {
+  weight: number;
+  weight_unit: WeightUnit;
+}
+
+/** A logged weight as returned by the API */
+export interface WeightLogOut {
+  id: number;
+  user_id: number;
+  weight: number;
+  weight_unit: WeightUnit;
+  /** YYYY-MM-DD */
+  logged_on: string;
+}
+
 /** Today's calorie-budget snapshot used by the dashboard */
 export interface DailySummary {
   date: string;

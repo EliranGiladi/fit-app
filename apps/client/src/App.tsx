@@ -1,6 +1,7 @@
 ﻿import { BrowserRouter, Route, Routes } from "react-router-dom"
 import Home from "./pages/home/Home"
 import Dashboard from "./pages/dashboard/Dashboard"
+import Progress from "./pages/progress/Progress"
 import AdminPanel from "./pages/admin/adminPanel/AdminPanel"
 import UsersTable from "./pages/admin/adminTables/usersTable/UsersTable"
 import { ToastContainer } from "react-toastify"
@@ -56,7 +57,10 @@ function App() {
             </>
           )}
           {isLogIn && (
-            <Route path="/dashboard" element={<Dashboard />} />
+            <>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/progress" element={<Progress />} />
+            </>
           )}
           {userRole === "admin" && (
             <>

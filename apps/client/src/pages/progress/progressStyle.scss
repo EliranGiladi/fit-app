@@ -1,0 +1,161 @@
+.progress-page {
+    padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.progress-stat {
+    background: #ffffff;
+    border: 1px solid #dcefeb;
+    border-radius: 1rem;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    box-shadow: 0 6px 18px rgba(15, 61, 48, 0.04);
+}
+
+.progress-stat-label {
+    font-family: "Lato", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #4f6f65;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.progress-stat-value {
+    font-family: "Lato", sans-serif;
+    font-size: 1.7rem;
+    color: #12332b;
+    line-height: 1.1;
+
+    small {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #5f7d73;
+        margin-inline-start: 0.2rem;
+    }
+}
+
+.progress-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.progress-log-panel,
+.progress-chart-panel {
+    min-width: 0;
+}
+
+.progress-history {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(18, 161, 122, 0.14);
+}
+
+.progress-history-title {
+    font-family: "Lato", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #16352c;
+    margin: 0 0 0.75rem;
+}
+
+.progress-graph {
+    width: 100%;
+    overflow-x: auto;
+
+    svg {
+        width: 100%;
+        height: auto;
+        min-width: 320px;
+        display: block;
+    }
+}
+
+.pg-grid {
+    stroke: #e3eeea;
+    stroke-width: 1;
+}
+
+.pg-axis {
+    font-family: "Lato", sans-serif;
+    fill: #6a8780;
+    font-size: 11px;
+}
+
+.pg-axis-y {
+    text-anchor: end;
+}
+
+.pg-axis-x {
+    text-anchor: middle;
+}
+
+.pg-target {
+    stroke: #e08a3a;
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+}
+
+.pg-target-label {
+    font-family: "Lato", sans-serif;
+    font-size: 11px;
+    fill: #c06a1a;
+    text-anchor: end;
+    font-weight: 700;
+}
+
+.pg-line {
+    fill: none;
+    stroke: #12a17a;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pg-point {
+    fill: #0b7d5d;
+    stroke: #ffffff;
+    stroke-width: 2;
+}
+
+.pg-value {
+    font-family: "Lato", sans-serif;
+    font-size: 10px;
+    fill: #2c4a40;
+    text-anchor: middle;
+    font-weight: 700;
+}
+
+.progress-empty-graph {
+    font-family: "Lato", sans-serif;
+    color: #5f7d73;
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+    margin: 0;
+}
+
+.progress-chart-note {
+    margin: 0.75rem 0 0;
+    font-family: "Lato", sans-serif;
+    font-size: 0.88rem;
+    color: #4f6f65;
+}
+
+@media (max-width: 960px) {
+    .progress-layout {
+        grid-template-columns: 1fr;
+    }
+}
