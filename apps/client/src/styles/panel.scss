@@ -58,7 +58,8 @@
         }
 
         input,
-        select {
+        select,
+        textarea {
             width: 100%;
             padding: 0.65rem 0.8rem;
             border: 1px solid #cfe3d9;
@@ -74,6 +75,11 @@
                 border-color: #12a17a;
                 box-shadow: 0 0 0 3px rgba(18, 161, 122, 0.15);
             }
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 4.2rem;
         }
     }
 

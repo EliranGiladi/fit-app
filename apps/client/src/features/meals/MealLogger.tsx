@@ -1,8 +1,10 @@
-﻿import { useForm, type SubmitHandler } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { toast } from "react-toastify";
-import { IoAddCircleOutline, IoRestaurantOutline, IoTrashOutline } from "react-icons/io5";
+import { IoAddCircleOutline, IoRestaurantOutline, IoSparklesOutline, IoTrashOutline } from "react-icons/io5";
 import type { FoodLogOut, IFoodLog } from "@fit/types";
-import { addMeal, removeMeal } from "../../api/foodLogs";
+import { addMeal, estimateMeal, removeMeal } from "../../api/foodLogs";
+import { getAiStatus } from "../../api/ai";
 import { useLanguage } from "../../context/LanguageContext";
 import './mealLoggerStyle.scss'
 
@@ -16,6 +18,19 @@ const MealLogger = ({ meals, onChanged }: IProps) => {
     const { t, lang } = useLanguage();
     const locale = lang === 'he' ? 'he-IL' : 'en-US';
     const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<IFoodLog>();
+    const [aiEnabled, setAiEnabled] = useState(false);
+    const [description, setDescription] = useState('');
+    const [estimating, setEstimating] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        const load = async () => {
+            const status = await getAiStatus();
+            if (active) setAiEnabled(status.enabled);
+        };
+        void load();
+        return () => { active = false; };
+    }, []);
 
     const onSubmit: SubmitHandler<IFoodLog> = async (data) => {
         try {
@@ -26,6 +41,24 @@ const MealLogger = ({ meals, onChanged }: IProps) => {
         } catch (error) {
             console.error(error);
             toast.error(t.dashboard.meals.addError);
+        }
+    }
+
+    const handleEstimate = async () => {
+        const text = description.trim();
+        if (!text) return;
+        setEstimating(true);
+        try {
+            const created = await estimateMeal(text);
+            const count = created.length;
+            toast.success(count === 1 ? t.dashboard.meals.estimatedOne : t.dashboard.meals.estimatedMany(count));
+            setDescription('');
+            await onChanged();
+        } catch (error) {
+            console.error(error);
+            toast.error(t.dashboard.meals.estimateError);
+        } finally {
+            setEstimating(false);
         }
     }
 
@@ -48,6 +81,27 @@ const MealLogger = ({ meals, onChanged }: IProps) => {
                 <h2 className='panel-title'><IoRestaurantOutline /> {t.dashboard.meals.title}</h2>
                 <p className='panel-subtitle'>{t.dashboard.meals.subtitle}</p>
             </header>
+
+            {aiEnabled && (
+                <div className='panel-form ai-meal-form'>
+                    <div className='panel-field'>
+                        <label htmlFor='meal-description'>{t.dashboard.meals.describeLabel}</label>
+                        <textarea
+                            id='meal-description'
+                            className='panel-textarea'
+                            rows={2}
+                            placeholder={t.dashboard.meals.describePlaceholder}
+                            value={description}
+                            maxLength={500}
+                            onChange={(e) => setDescription(e.target.value)}
+                        />
+                    </div>
+                    <button className='panel-submit' type='button' disabled={estimating || !description.trim()} onClick={() => { void handleEstimate(); }}>
+                        <IoSparklesOutline /> {estimating ? t.dashboard.meals.estimating : t.dashboard.meals.estimate}
+                    </button>
+                </div>
+            )}
+
             <form className='panel-form' onSubmit={handleSubmit(onSubmit)}>
                 <div className='panel-row'>
                     <div className='panel-field'>

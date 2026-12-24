@@ -13,6 +13,7 @@ import { CurrentUser, TokenPayload } from '../auth/current-user.decorator';
 import { todayIso } from '../config/date.util';
 import { FoodLogsService } from './food-logs.service';
 import { CreateFoodLogDto } from './dto/create-food-log.dto';
+import { EstimateMealDto } from './dto/estimate-meal.dto';
 
 @Controller('food-logs')
 export class FoodLogsController {
@@ -30,6 +31,15 @@ export class FoodLogsController {
     @Body() dto: CreateFoodLogDto,
   ): Promise<FoodLogOut> {
     return this.foodLogsService.create(user.userId, dto);
+  }
+
+  /** Estimate calories from a free-text meal description and log the items. */
+  @Post('ai')
+  estimate(
+    @CurrentUser() user: TokenPayload,
+    @Body() dto: EstimateMealDto,
+  ): Promise<FoodLogOut[]> {
+    return this.foodLogsService.estimateFromText(user.userId, dto.description);
   }
 
   @Delete(':id')

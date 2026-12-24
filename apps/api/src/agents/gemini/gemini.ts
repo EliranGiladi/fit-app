@@ -30,7 +30,7 @@ export function createGeminiClient(apiKey: string = process.env.GEMINI_API_KEY ?
 async function requestMealAnalysis(input: string, client: GoogleGenAI, model: string): Promise<GeminiMealAnalysis> {
   const response = await client.models.generateContent({
     model,
-    contents: `Estimate the items of the meal described below (English, Hebrew, or a mix) and return the estimated calories and macros: "${input}"`,
+    contents: `Break the meal described below (English, Hebrew, or a mix) into individual food items. For each item estimate grams, calories, protein, carbs, and fat. Use realistic portions when the amount is not specified. Return totals. Meal: "${input}"`,
     config: {
       responseMimeType: "application/json",
       responseSchema: {
