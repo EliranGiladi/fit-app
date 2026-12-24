@@ -1,13 +1,9 @@
-import { BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { FoodLogsService } from './food-logs.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { GeminiService } from '../ai/gemini.service';
 import { dateOnlyToUtc, todayIso } from '../config/date.util';
-
-jest.mock('../../agents/gemini/gemini', () => ({
-  analyzeMeal: jest.fn(),
-}));
-import { analyzeMeal } from '../../agents/gemini/gemini';
 
 describe('FoodLogsService', () => {
   let service: FoodLogsService;
@@ -17,7 +13,9 @@ describe('FoodLogsService', () => {
       create: jest.Mock;
       deleteMany: jest.Mock;
     };
+    $transaction: jest.Mock;
   };
+  let gemini: { estimateMeal: jest.Mock; isEnabled: jest.Mock };
 
   beforeEach(async () => {
     prisma = {
@@ -26,12 +24,18 @@ describe('FoodLogsService', () => {
         create: jest.fn(async ({ data }) => ({ id: 1, ...data })),
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
+      $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+    };
+    gemini = {
+      estimateMeal: jest.fn(),
+      isEnabled: jest.fn().mockReturnValue(true),
     };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         FoodLogsService,
         { provide: PrismaService, useValue: prisma },
+        { provide: GeminiService, useValue: gemini },
       ],
     }).compile();
 
@@ -91,42 +95,24 @@ describe('FoodLogsService', () => {
   });
 
   describe('estimateFromText', () => {
-    const originalKey = process.env.GEMINI_API_KEY;
-
-    beforeEach(() => {
-      process.env.GEMINI_API_KEY = 'test-key';
-      (analyzeMeal as jest.Mock).mockReset();
-    });
-
-    afterEach(() => {
-      if (originalKey === undefined) {
-        delete process.env.GEMINI_API_KEY;
-      } else {
-        process.env.GEMINI_API_KEY = originalKey;
-      }
-    });
-
-    it('creates one food log per valid estimated item', async () => {
-      (analyzeMeal as jest.Mock).mockResolvedValue({
-        items: [
-          { name: 'Rice', estimated_grams: 150, calories: 195, protein: 4, carbs: 42, fat: 0.4 },
-          { name: 'Egg', estimated_grams: 50, calories: 78, protein: 6, carbs: 0.6, fat: 5 },
-        ],
-        total_calories: 273,
-        total_protein: 10,
-        total_carbs: 42.6,
-        total_fat: 5.4,
-      });
+    it('creates one food log per estimated item in a transaction', async () => {
+      gemini.estimateMeal.mockResolvedValue([
+        { name: 'Rice', calories: 195 },
+        { name: 'Egg', calories: 78 },
+      ]);
       prisma.foodLog.create
-        .mockResolvedValueOnce({ id: 10, userId: 2, name: 'Rice', calories: 195, loggedOn: dateOnlyToUtc(todayIso()), createdAt: new Date() })
-        .mockResolvedValueOnce({ id: 11, userId: 2, name: 'Egg', calories: 78, loggedOn: dateOnlyToUtc(todayIso()), createdAt: new Date() });
+        .mockImplementationOnce(async ({ data }) => ({ id: 10, ...data, createdAt: new Date() }))
+        .mockImplementationOnce(async ({ data }) => ({ id: 11, ...data, createdAt: new Date() }));
 
       const result = await service.estimateFromText(2, 'a glass of rice and an egg');
 
-      expect(analyzeMeal).toHaveBeenCalledWith('a glass of rice and an egg');
-      expect(prisma.foodLog.create).toHaveBeenCalledTimes(2);
+      expect(gemini.estimateMeal).toHaveBeenCalledWith('a glass of rice and an egg');
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
       expect(prisma.foodLog.create).toHaveBeenNthCalledWith(1, {
         data: { userId: 2, name: 'Rice', calories: 195, loggedOn: dateOnlyToUtc(todayIso()) },
+      });
+      expect(prisma.foodLog.create).toHaveBeenNthCalledWith(2, {
+        data: { userId: 2, name: 'Egg', calories: 78, loggedOn: dateOnlyToUtc(todayIso()) },
       });
       expect(result).toEqual([
         { id: 10, name: 'Rice', calories: 195, logged_on: todayIso() },
@@ -134,38 +120,10 @@ describe('FoodLogsService', () => {
       ]);
     });
 
-    it('skips invalid items and keeps valid ones', async () => {
-      (analyzeMeal as jest.Mock).mockResolvedValue({
-        items: [
-          { name: '', calories: 100 },
-          { name: 'Apple', calories: 52.7 },
-        ],
-        total_calories: 152.7,
-        total_protein: 0,
-        total_carbs: 0,
-        total_fat: 0,
-      });
-      prisma.foodLog.create.mockResolvedValueOnce({ id: 5, userId: 1, name: 'Apple', calories: 53, loggedOn: dateOnlyToUtc(todayIso()), createdAt: new Date() });
-
-      const result = await service.estimateFromText(1, 'apple');
-
-      expect(prisma.foodLog.create).toHaveBeenCalledTimes(1);
-      expect(prisma.foodLog.create).toHaveBeenCalledWith({
-        data: { userId: 1, name: 'Apple', calories: 53, loggedOn: dateOnlyToUtc(todayIso()) },
-      });
-      expect(result).toHaveLength(1);
-    });
-
-    it('throws when no valid items are returned', async () => {
-      (analyzeMeal as jest.Mock).mockResolvedValue({ items: [], total_calories: 0, total_protein: 0, total_carbs: 0, total_fat: 0 });
-      await expect(service.estimateFromText(2, '???')).rejects.toThrow(BadRequestException);
-      expect(prisma.foodLog.create).not.toHaveBeenCalled();
-    });
-
-    it('throws when the Gemini key is missing', async () => {
-      delete process.env.GEMINI_API_KEY;
-      await expect(service.estimateFromText(2, 'rice')).rejects.toThrow(ServiceUnavailableException);
-      expect(analyzeMeal).not.toHaveBeenCalled();
+    it('propagates estimation errors', async () => {
+      gemini.estimateMeal.mockRejectedValue(new Error('bad'));
+      await expect(service.estimateFromText(2, '???')).rejects.toThrow('bad');
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,5 +1,4 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import "dotenv/config";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
@@ -70,15 +69,17 @@ export async function analyzeMeal(input: string, client: GoogleGenAI = createGem
 }
 
 if (require.main === module) {
-  const input = process.argv.slice(2).join(" ");
-  if (!input) {
-    console.error('usage: npx tsx apps/api/src/agents/gemini/gemini.ts "2 chicken breasts -150g"');
-  } else {
-    analyzeMeal(input)
+  void import("dotenv/config").then(() => {
+    const input = process.argv.slice(2).join(" ");
+    if (!input) {
+      console.error('usage: npx tsx apps/api/src/agents/gemini/gemini.ts "2 chicken breasts -150g"');
+      return;
+    }
+    return analyzeMeal(input)
       .then((analysis) => console.log(JSON.stringify(analysis, null, 2)))
       .catch((error) => {
         console.error(error);
         process.exitCode = 1;
       });
-  }
+  });
 }

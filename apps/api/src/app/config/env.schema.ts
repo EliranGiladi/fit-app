@@ -19,4 +19,7 @@ export const envSchema = Joi.object({
   CORS_ORIGINS: Joi.string()
     .default('http://localhost:5173,http://127.0.0.1:5173'),
   SEED_ADMIN_PASSWORD: Joi.string().min(8).required(),
+  // Optional: enables AI meal calorie estimation
+  GEMINI_API_KEY: Joi.string().allow('').optional(),
+  GEMINI_MODEL: Joi.string().default('gemini-3.5-flash-lite'),
 }).unknown(true);

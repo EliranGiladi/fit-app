@@ -1,13 +1,8 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { FoodLogOut } from '@fit/types';
 import type { FoodLog } from '../../generated/prisma/client';
-import { analyzeMeal } from '../../agents/gemini/gemini';
 import { PrismaService } from '../prisma/prisma.service';
+import { GeminiService } from '../ai/gemini.service';
 import { dateOnlyToUtc, todayIso, utcToDateOnly } from '../config/date.util';
 import { CreateFoodLogDto } from './dto/create-food-log.dto';
 
@@ -22,7 +17,10 @@ function toOut(log: FoodLog): FoodLogOut {
 
 @Injectable()
 export class FoodLogsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly geminiService: GeminiService,
+  ) {}
 
   async findForDay(userId: number, day: string): Promise<FoodLogOut[]> {
     const logs = await this.prisma.foodLog.findMany({
@@ -55,40 +53,17 @@ export class FoodLogsService {
   }
 
   async estimateFromText(userId: number, description: string): Promise<FoodLogOut[]> {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new ServiceUnavailableException('AI meal estimation is not configured');
-    }
-
-    let analysis: Awaited<ReturnType<typeof analyzeMeal>>;
-    try {
-      analysis = await analyzeMeal(description);
-    } catch {
-      throw new BadRequestException('Could not estimate calories for this meal');
-    }
-
-    const items = Array.isArray(analysis?.items) ? analysis.items : [];
-    const valid = items
-      .map((item) => {
-        const name = typeof item?.name === 'string' ? item.name.trim().slice(0, 120) : '';
-        const caloriesRaw = typeof item?.calories === 'number' ? item.calories : Number(item?.calories);
-        const calories = Number.isFinite(caloriesRaw) ? Math.round(caloriesRaw) : NaN;
-        return { name, calories };
-      })
-      .filter((item) => item.name.length > 0 && item.calories >= 0 && item.calories <= 10000)
-      .slice(0, 20);
-
-    if (valid.length === 0) {
-      throw new BadRequestException('Could not estimate calories for this meal');
-    }
-
+    const items = await this.geminiService.estimateMeal(description);
     const loggedOn = dateOnlyToUtc(todayIso());
-    const created: FoodLogOut[] = [];
-    for (const item of valid) {
-      const saved = await this.prisma.foodLog.create({
-        data: { userId, name: item.name, calories: item.calories, loggedOn },
-      });
-      created.push(toOut(saved));
-    }
-    return created;
+
+    const created = await this.prisma.$transaction(
+      items.map((item) =>
+        this.prisma.foodLog.create({
+          data: { userId, name: item.name, calories: item.calories, loggedOn },
+        }),
+      ),
+    );
+
+    return created.map(toOut);
   }
 }

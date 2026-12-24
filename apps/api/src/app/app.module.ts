@@ -20,6 +20,7 @@ import { WorkoutsService } from './workouts/workouts.service';
 import { SummaryController } from './summary/summary.controller';
 import { SummaryService } from './summary/summary.service';
 import { AiController } from './ai/ai.controller';
+import { GeminiService } from './ai/gemini.service';
 import { PrismaService } from './prisma/prisma.service';
 
 /**
@@ -62,6 +63,7 @@ import { PrismaService } from './prisma/prisma.service';
   ],
   providers: [
     PrismaService,
+    GeminiService,
     AuthService,
     UsersService,
     ProfileService,

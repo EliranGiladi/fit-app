@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   Post,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { FoodLogOut } from '@fit/types';
 import { CurrentUser, TokenPayload } from '../auth/current-user.decorator';
 import { todayIso } from '../config/date.util';
@@ -35,6 +36,7 @@ export class FoodLogsController {
 
   /** Estimate calories from a free-text meal description and log the items. */
   @Post('ai')
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   estimate(
     @CurrentUser() user: TokenPayload,
     @Body() dto: EstimateMealDto,
