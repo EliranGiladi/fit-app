@@ -1,0 +1,63 @@
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+
+env:
+  PROJECT_ID: fit-app-223143
+  REGION: us-west1
+  REPOSITORY: cloud-run-source-deploy
+
+jobs:
+  deploy-client:
+    name: Deploy client to Cloud Run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: 792019574578-compute@developer.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Configure Docker auth
+        run: gcloud auth configure-docker us-west1-docker.pkg.dev --quiet
+      - name: Build & deploy client
+        run: |
+          IMAGE=us-west1-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/fit-client:${{ github.sha }}
+          gcloud builds submit --tag=$IMAGE --file=apps/client/Dockerfile .
+          gcloud run deploy fit-client \
+            --image=$IMAGE \
+            --region=$REGION \
+            --allow-unauthenticated \
+            --min-instances=0 \
+            --max-instances=3 \
+            --cpu-throttling \
+            --port=80 \
+            --quiet
+
+  deploy-api:
+    name: Deploy API to Cloud Run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: 792019574578-compute@developer.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Configure Docker auth
+        run: gcloud auth configure-docker us-west1-docker.pkg.dev --quiet
+      - name: Build & deploy api
+        run: |
+          IMAGE=us-west1-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/fit-api:${{ github.sha }}
+          gcloud builds submit --tag=$IMAGE --file=apps/api/Dockerfile .
+          gcloud run deploy fit-api \
+            --image=$IMAGE \
+            --region=$REGION \
+            --allow-unauthenticated \
+            --min-instances=0 \
+            --max-instances=3 \
+            --cpu-throttling \
+            --port=8080 \
+            --quiet

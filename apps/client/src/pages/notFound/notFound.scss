@@ -1,0 +1,44 @@
+.not-found-container {
+    height: 100vh;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 2em;
+    .not-found-title {
+        font-size: 10rem;
+        margin: 0;
+        color: #12332b;
+    }
+    .not-found-description{
+        font-size: 2rem;
+        margin: 0;
+        color: #2c4a40;
+    }
+    .button-text {
+        background-color: #12a17a;
+        color: white;
+        padding: 0.9rem 1.5rem;
+        border-radius: 1rem;
+        text-decoration: none;
+        transition: 0.2s ease;
+        &:hover{
+            background-color: #0b7d5d;
+            color: white;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .not-found-container {
+        padding: 1rem;
+        .not-found-title {
+            font-size: 6rem;
+        }
+        .not-found-description {
+            font-size: 1.4rem;
+            text-align: center;
+        }
+    }
+}

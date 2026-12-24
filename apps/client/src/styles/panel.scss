@@ -1,0 +1,201 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.75rem;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    border: 1px solid rgba(18, 161, 122, 0.18);
+    box-shadow: 0 10px 30px rgba(13, 59, 46, 0.08);
+
+    .panel-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: 1.35rem;
+        color: #12332b;
+    }
+
+    .panel-subtitle {
+        margin: 0;
+        font-family: "Lato", sans-serif;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: #5d7a6f;
+    }
+
+    .panel-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .panel-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .panel-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        flex: 1 1 170px;
+
+        label {
+            font-family: "Lato", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #2c4a40;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.65rem 0.8rem;
+            border: 1px solid #cfe3d9;
+            border-radius: 0.65rem;
+            background: #f8fcfa;
+            font-family: "Lato", sans-serif;
+            font-size: 0.95rem;
+            color: #12332b;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+
+            &:focus {
+                border-color: #12a17a;
+                box-shadow: 0 0 0 3px rgba(18, 161, 122, 0.15);
+            }
+        }
+    }
+
+    .panel-field-narrow {
+        flex: 0 1 150px;
+    }
+
+    .panel-submit {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.7rem 1.5rem;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #17ab82, #0b7d5d);
+        color: #ffffff;
+        font-family: "Lato", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(18, 161, 122, 0.3);
+        transition: all 0.25s ease;
+
+        &:hover {
+            background: linear-gradient(135deg, #12a17a, #096a4f);
+            transform: translateY(-2px);
+        }
+    }
+
+    .panel-empty {
+        margin: 0;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        background: #f5fbf8;
+        font-family: "Lato", sans-serif;
+        font-size: 0.9rem;
+        color: #6c877c;
+        text-align: center;
+    }
+
+    .panel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .panel-list-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.75rem;
+        background: #f5fbf8;
+        border: 1px solid rgba(18, 161, 122, 0.12);
+    }
+
+    .panel-list-name {
+        flex: 1;
+        font-family: "Lato", sans-serif;
+        font-size: 0.95rem;
+        color: #12332b;
+        word-break: break-word;
+    }
+
+    .panel-list-value {
+        font-family: "Lato", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #0b7d5d;
+        white-space: nowrap;
+    }
+
+    .panel-icon-button {
+        display: grid;
+        place-items: center;
+        padding: 0.4rem;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: #8aa79c;
+        font-size: 1.05rem;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: #fde8e8;
+            color: #c0392b;
+            transform: none;
+        }
+    }
+
+    .panel-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(18, 161, 122, 0.18);
+        font-family: "Lato", sans-serif;
+        font-size: 0.95rem;
+        color: #2c4a40;
+
+        strong {
+            color: #0b7d5d;
+            font-size: 1.05rem;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .panel {
+        padding: 1.25rem;
+
+        .panel-field-narrow {
+            flex: 1 1 100%;
+        }
+
+        .panel-submit {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+}

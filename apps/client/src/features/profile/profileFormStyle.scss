@@ -1,0 +1,6 @@
+// Profile form uses the shared `.panel` styles; keep component-specific tweaks here.
+.profile-form {
+    .panel-field select {
+        cursor: pointer;
+    }
+}

@@ -1,0 +1,10 @@
+// Workout logger uses the shared `.panel` styles; keep component-specific tweaks here.
+.workout-logger {
+    .panel-list-item {
+        border-left: 3px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .panel-list-value {
+        color: #b45309;
+    }
+}

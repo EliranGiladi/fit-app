@@ -1,0 +1,195 @@
+.hero {
+    position: relative;
+    min-height: 78vh;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(145deg, #0b3d31 0%, #0f5a46 45%, #12a17a 100%);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 15% 20%, rgba(127, 216, 184, 0.35), transparent 45%),
+            radial-gradient(circle at 85% 75%, rgba(183, 224, 74, 0.22), transparent 45%);
+        z-index: 1;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 40%;
+        background: linear-gradient(to top, rgba(6, 32, 26, 0.55), transparent);
+        z-index: 1;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        text-align: center;
+        padding: 3rem;
+    }
+
+    h1 {
+        font-size: 3.25rem;
+        margin-bottom: 1.5rem;
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        line-height: 1.25;
+        max-width: 22ch;
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+
+        &::after {
+            content: "";
+            display: block;
+            width: 4.5rem;
+            height: 3px;
+            margin: 1.5rem auto 0;
+            border-radius: 3px;
+            background: linear-gradient(90deg, transparent, #9be7cb, transparent);
+        }
+    }
+
+    p {
+        font-size: 1.2rem;
+        margin-bottom: 2.25rem;
+        color: rgba(255, 255, 255, 0.92);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        max-width: 40ch;
+        line-height: 1.7;
+    }
+
+    button {
+        background: linear-gradient(135deg, #b7e04a, #7fd8b8);
+        color: #0b3d31;
+        font-family: "Lato", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        padding: 0.9rem 2.75rem;
+        border-radius: 999px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+
+        &:hover {
+            background: linear-gradient(135deg, #c9ec68, #94e3c6);
+            transform: translateY(-3px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+        }
+    }
+}
+
+.features {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 5rem 2rem 4.5rem;
+    background: #f4fbf8;
+
+    h1 {
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 2.1rem;
+        color: #12332b;
+        margin: 0;
+    }
+
+    .cards-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        width: 100%;
+        max-width: 1200px;
+    }
+
+    .home-cta {
+        .home-cta-link {
+            display: inline-block;
+            padding: 0.9rem 2.25rem;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #17ab82, #0b7d5d);
+            color: #ffffff;
+            font-family: "Lato", sans-serif;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 8px 22px rgba(18, 161, 122, 0.35);
+            transition: all 0.25s ease;
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 28px rgba(18, 161, 122, 0.45);
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        min-height: 65vh;
+
+        .hero-overlay {
+            padding: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.75rem;
+
+            &::after {
+                width: 3.5rem;
+                margin: 1rem auto 0;
+            }
+        }
+
+        p {
+            font-size: 0.95rem;
+            margin-bottom: 1.75rem;
+        }
+
+        button {
+            padding: 10px 24px;
+            font-size: 0.9rem;
+        }
+    }
+
+    .features {
+        padding: 3rem 1rem;
+
+        h1 {
+            font-size: 1.6rem;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .hero {
+        min-height: 60vh;
+
+        h1 {
+            font-size: 1.5rem;
+            max-width: 90%;
+        }
+
+        p {
+            font-size: 0.88rem;
+            max-width: 95%;
+        }
+
+        button {
+            padding: 9px 20px;
+            font-size: 0.85rem;
+        }
+    }
+}

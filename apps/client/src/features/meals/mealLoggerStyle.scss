@@ -1,0 +1,6 @@
+// Meal logger uses the shared `.panel` styles; keep component-specific tweaks here.
+.meal-logger {
+    .panel-list-item {
+        border-left: 3px solid rgba(18, 161, 122, 0.45);
+    }
+}

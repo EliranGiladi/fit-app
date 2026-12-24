@@ -1,0 +1,44 @@
+.admin-panel-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 70vh;
+    padding: 3rem 1rem;
+    background: linear-gradient(180deg, #f4fbf8 0%, #ffffff 100%);
+    text-align: center;
+
+    .admin-panel-title {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: 2.3rem;
+        color: #12332b;
+    }
+
+    p {
+        margin: 0;
+        font-family: "Lato", sans-serif;
+        font-size: 1.05rem;
+        color: #5d7a6f;
+    }
+
+    .admin-panel-link {
+        margin-top: 0.5rem;
+        display: inline-block;
+        padding: 0.75rem 1.75rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #17ab82, #0b7d5d);
+        color: #ffffff;
+        font-family: "Lato", sans-serif;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 8px 22px rgba(18, 161, 122, 0.35);
+        transition: all 0.25s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(18, 161, 122, 0.45);
+        }
+    }
+}
