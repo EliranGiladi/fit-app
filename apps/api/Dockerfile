@@ -23,7 +23,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts
+# --legacy-peer-deps: skip auto-install of optional peer deps
+# (prisma CLI / react from @prisma/client peers), which bloats the image
+RUN npm ci --omit=dev --ignore-scripts --legacy-peer-deps
 
 COPY --from=build /app/apps/api/dist/ ./dist/
 
