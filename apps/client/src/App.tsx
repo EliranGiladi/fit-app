@@ -2,6 +2,7 @@
 import Home from "./pages/home/Home"
 import Dashboard from "./pages/dashboard/Dashboard"
 import Progress from "./pages/progress/Progress"
+import { PrivacyPolicy, AccountDeletion } from "./pages/legal/Legal"
 import AdminPanel from "./pages/admin/adminPanel/AdminPanel"
 import UsersTable from "./pages/admin/adminTables/usersTable/UsersTable"
 import { ToastContainer } from "react-toastify"
@@ -50,6 +51,8 @@ function App() {
         <Routes>
           <Route path="*" element={<NotFound />} />
           <Route path="/" element={<Home />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/account-deletion" element={<AccountDeletion />} />
           {!isLogIn && (
             <>
               <Route path="/signup" element={<SignUp />} />

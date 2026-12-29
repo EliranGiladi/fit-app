@@ -99,6 +99,18 @@ export class AuthController {
     return user.role;
   }
 
+  /** Permanently delete the signed-in user's account and all of their data */
+  @Delete('me')
+  @HttpCode(200)
+  async deleteMe(
+    @CurrentUser() user: TokenPayload,
+    @Res() res: Response,
+  ): Promise<Response> {
+    await this.authService.deleteAccount(user.userId);
+    this.clearAuthCookies(res);
+    return res.json({ message: 'account deleted' });
+  }
+
   private setAuthCookies(res: Response, tokens: TokenPair): Response {
     const accessTtl = this.config.get<string>('JWT_ACCESS_TTL') ?? '15m';
     const refreshDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS') ?? 7;

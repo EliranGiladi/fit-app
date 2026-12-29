@@ -35,6 +35,8 @@ export const translations = {
       description:
         'Log what you eat, tell us how you trained, and always know how much you have left for today.',
       copyright: (year: number) => `© ${year} Fit. All rights reserved.`,
+      privacy: 'Privacy Policy',
+      deleteAccount: 'Delete account',
     },
     home: {
       hero: {
@@ -218,6 +220,84 @@ export const translations = {
     popup: {
       close: 'Close',
     },
+    legal: {
+      privacy: {
+        title: 'Privacy Policy',
+        updated: 'Last updated: December 29, 2026',
+        intro:
+          'Fit ("the app", "we") helps you track your daily calorie budget, meals, workouts and weight progress. This policy explains what information we collect, why we collect it, and the choices you have.',
+        sections: [
+          {
+            heading: 'Information we collect',
+            body: 'Account details: your email address and a hashed password. Fitness data you enter: current weight, target weight, weekly pace, meals (name and calories), workouts (type and duration) and daily weight logs. We also store the calories and daily allowance calculated from that data.',
+          },
+          {
+            heading: 'How we use your information',
+            body: 'We use your data only to provide the app: calculating your daily calorie allowance, showing your meal and workout history, drawing your weight progress graph, and keeping you signed in. We do not sell your data, and the app contains no advertising.',
+          },
+          {
+            heading: 'AI meal estimation',
+            body: 'When you use the AI meal estimate, the text description you type is sent to the Google Gemini API to estimate a meal name and calories. Do not include personal details in that description. The estimate is saved like any other meal you log.',
+          },
+          {
+            heading: 'Cookies',
+            body: 'We use two strictly necessary, httpOnly cookies to keep you signed in: an access token (about 15 minutes) and a refresh token (up to 7 days). We do not use analytics or advertising cookies. You can clear them at any time by logging out.',
+          },
+          {
+            heading: 'Where your data is stored',
+            body: 'Your data is stored in a PostgreSQL database hosted on Supabase, encrypted in transit with TLS. Passwords are hashed with bcrypt and never stored in plain text.',
+          },
+          {
+            heading: 'Data retention and deletion',
+            body: 'Your data is kept for as long as your account exists. You can delete your account and all associated data at any time from the Delete Account page. Deletion is immediate and permanent.',
+          },
+          {
+            heading: 'Children',
+            body: 'The app is not directed to children under 13, and we do not knowingly collect data from them.',
+          },
+          {
+            heading: 'Changes to this policy',
+            body: 'We may update this policy as the app evolves. The latest version is always available on this page, with the update date shown above.',
+          },
+        ],
+        contactHeading: 'Contact',
+        contactBody:
+          'For privacy questions or deletion requests you cannot complete in the app, contact us at',
+      },
+      accountDeletion: {
+        title: 'Delete your account',
+        intro:
+          'You can permanently delete your Fit account and all your data right here. This page also serves as the account deletion request page for Google Play.',
+        dataTitle: 'What will be deleted',
+        data: [
+          'Your account and email address',
+          'Your profile: current weight, target weight and weekly pace',
+          'All meal entries and calorie history',
+          'All workout entries and burned-calorie history',
+          'All daily weight logs used for the progress graph',
+          'All active sessions on every device',
+        ],
+        warning:
+          'This action is permanent and cannot be undone. Your account and all data listed above are erased immediately.',
+        signedInNote:
+          'You are signed in. Deleting your account will sign you out on all devices.',
+        signedOutNote:
+          'To delete your account, sign in first so we can verify that the account is yours.',
+        loginLink: 'Go to login',
+        deleteButton: 'Delete my account permanently',
+        confirmTitle: 'Delete your account?',
+        confirmText:
+          'This will erase your account and all your data immediately. It cannot be undone.',
+        confirmYes: 'Yes, delete permanently',
+        confirmCancel: 'Cancel',
+        deleting: 'Deleting...',
+        deleted: 'Your account and all your data have been deleted.',
+        error: 'Could not delete your account. Please try again.',
+        supportTitle: 'Cannot sign in?',
+        supportText:
+          'If you no longer have access to your account, email us from the address associated with the account and we will delete it for you:',
+      },
+    },
   },
   he: {
     meta: {
@@ -251,6 +331,8 @@ export const translations = {
       description:
         'רשמו מה אכלתם, ספרו לנו איך התאמנתם, ותמיד תדעו כמה נשאר לכם להיום.',
       copyright: (year: number) => `© ${year} Fit. כל הזכויות שמורות.`,
+      privacy: 'מדיניות פרטיות',
+      deleteAccount: 'מחיקת חשבון',
     },
     home: {
       hero: {
@@ -433,6 +515,84 @@ export const translations = {
     },
     popup: {
       close: 'סגירה',
+    },
+    legal: {
+      privacy: {
+        title: 'מדיניות פרטיות',
+        updated: 'עדכון אחרון: 29 בדצמבר 2026',
+        intro:
+          'Fit ("האפליקציה", "אנחנו") עוזרת לכם לעקוב אחר תקציב הקלוריות היומי, הארוחות, האימונים וההתקדמות במשקל. המדיניות הזו מסבירה איזה מידע אנחנו אוספים, למה, ואילו אפשרויות יש לכם.',
+        sections: [
+          {
+            heading: 'המידע שאנחנו אוספים',
+            body: 'פרטי חשבון: כתובת האימייל שלכם וסיסמה מוצפנת. נתוני כושר שאתם מזינים: משקל נוכחי, משקל יעד, קצב שבועי, ארוחות (שם וקלוריות), אימונים (סוג ומשך) ורישומי משקל יומיים. אנחנו שומרים גם את הקלוריות והתקציב היומי שחושבו מהנתונים האלה.',
+          },
+          {
+            heading: 'איך אנחנו משתמשים במידע',
+            body: 'אנחנו משתמשים בנתונים רק כדי לספק את האפליקציה: חישוב תקציב הקלוריות היומי, הצגת היסטוריית הארוחות והאימונים, ציור גרף ההתקדמות במשקל ושמירה על החיבור לחשבון. אנחנו לא מוכרים את המידע שלכם, והאפליקציה אינה מכילה פרסומות.',
+          },
+          {
+            heading: 'הערכת ארוחה עם AI',
+            body: 'כשאתם משתמשים בהערכת ארוחה עם AI, תיאור הטקסט שאתם מקלידים נשלח ל-Google Gemini API כדי להעריך שם ארוחה וקלוריות. אל תכללו בתיאור פרטים אישיים. ההערכה נשמרת כמו כל ארוחה אחרת שאתם רושמים.',
+          },
+          {
+            heading: 'עוגיות (Cookies)',
+            body: 'אנחנו משתמשים בשתי עוגיות הכרחיות בלבד (httpOnly) כדי לשמור על החיבור לחשבון: access token (כ-15 דקות) ו-refresh token (עד 7 ימים). אנחנו לא משתמשים בעוגיות אנליטיקה או פרסום. אפשר למחוק אותן בכל עת על ידי התנתקות.',
+          },
+          {
+            heading: 'איפה המידע נשמר',
+            body: 'המידע שלכם נשמר במסד נתונים PostgreSQL המתארח ב-Supabase, ומוצפן בתעבורה עם TLS. סיסמאות מוצפנות עם bcrypt ולא נשמרות בטקסט גלוי.',
+          },
+          {
+            heading: 'שמירת מידע ומחיקה',
+            body: 'המידע נשמר כל עוד החשבון שלכם קיים. אפשר למחוק את החשבון ואת כל המידע הקשור אליו בכל עת מעמוד מחיקת החשבון. המחיקה מיידית ובלתי הפיכה.',
+          },
+          {
+            heading: 'ילדים',
+            body: 'האפליקציה אינה מיועדת לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע מהם.',
+          },
+          {
+            heading: 'שינויים במדיניות',
+            body: 'אנחנו עשויים לעדכן את המדיניות הזו ככל שהאפליקציה מתפתחת. הגרסה העדכנית תמיד זמינה בעמוד הזה, עם תאריך העדכון שלמעלה.',
+          },
+        ],
+        contactHeading: 'יצירת קשר',
+        contactBody:
+          'לשאלות פרטיות או בקשות מחיקה שלא הצלחתם לבצע באפליקציה, כתבו לנו לכתובת',
+      },
+      accountDeletion: {
+        title: 'מחיקת חשבון',
+        intro:
+          'אפשר למחוק לצמיתות את חשבון ה-Fit שלכם ואת כל המידע שלכם ממש כאן. העמוד הזה משמש גם כעמוד בקשת מחיקת חשבון עבור Google Play.',
+        dataTitle: 'מה יימחק',
+        data: [
+          'החשבון וכתובת האימייל שלכם',
+          'הפרופיל: משקל נוכחי, משקל יעד וקצב שבועי',
+          'כל רישומי הארוחות והיסטוריית הקלוריות',
+          'כל רישומי האימונים והיסטוריית הקלוריות שנשרפו',
+          'כל רישומי המשקל היומיים ששימשו לגרף ההתקדמות',
+          'כל הסשנים הפעילים בכל המכשירים',
+        ],
+        warning:
+          'הפעולה בלתי הפיכה. החשבון וכל המידע המפורט למעלה יימחקו מיידית.',
+        signedInNote:
+          'אתם מחוברים. מחיקת החשבון תנתק אתכם מכל המכשירים.',
+        signedOutNote:
+          'כדי למחוק את החשבון, התחברו קודם כדי שנוכל לוודא שהחשבון שלכם.',
+        loginLink: 'מעבר להתחברות',
+        deleteButton: 'מחיקת החשבון לצמיתות',
+        confirmTitle: 'למחוק את החשבון?',
+        confirmText:
+          'הפעולה תמחק מיידית את החשבון ואת כל המידע שלכם. אי אפשר לבטל אותה.',
+        confirmYes: 'כן, למחוק לצמיתות',
+        confirmCancel: 'ביטול',
+        deleting: 'מוחק...',
+        deleted: 'החשבון וכל המידע שלכם נמחקו.',
+        error: 'לא ניתן היה למחוק את החשבון. נסו שוב.',
+        supportTitle: 'לא מצליחים להתחבר?',
+        supportText:
+          'אם אין לכם יותר גישה לחשבון, כתבו לנו מהכתובת המשויכת לחשבון ונמחק אותו עבורכם:',
+      },
     },
   },
 };

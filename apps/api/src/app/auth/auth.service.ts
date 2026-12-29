@@ -77,6 +77,14 @@ export class AuthService {
     });
   }
 
+  /**
+   * Permanently deletes the user and all owned data (profile, meals, workouts,
+   * weight logs, refresh tokens) via the ON DELETE CASCADE foreign keys.
+   */
+  async deleteAccount(userId: number): Promise<void> {
+    await this.prisma.user.deleteMany({ where: { id: userId } });
+  }
+
   private async issueTokenPair(userId: number, role: string): Promise<TokenPair> {
     const accessToken = this.jwtService.sign({ sub: userId, role });
 

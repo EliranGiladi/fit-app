@@ -50,6 +50,24 @@
         p {
             margin: 0.5rem 0 0;
         }
+
+        .footer-legal-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+
+            a {
+                color: #b9d6cb;
+                text-decoration: none;
+                transition: 0.2s ease;
+
+                &:hover {
+                    color: #ffffff;
+                    text-decoration: underline;
+                }
+            }
+        }
     }
 }
 

@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 describe('AuthService', () => {
   let service: AuthService;
   let prisma: {
-    user: { findUnique: jest.Mock };
+    user: { findUnique: jest.Mock; deleteMany: jest.Mock };
     refreshToken: {
       findUnique: jest.Mock;
       create: jest.Mock;
@@ -30,7 +30,10 @@ describe('AuthService', () => {
     userWithHash.passwordHash = bcrypt.hashSync('S3cretPassword', 10);
 
     prisma = {
-      user: { findUnique: jest.fn().mockResolvedValue(userWithHash) },
+      user: {
+        findUnique: jest.fn().mockResolvedValue(userWithHash),
+        deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
       refreshToken: {
         findUnique: jest.fn().mockResolvedValue(null),
         create: jest.fn(async ({ data }) => ({ id: 1, ...data })),
@@ -139,5 +142,11 @@ describe('AuthService', () => {
       where: { userId: 5, revokedAt: null },
       data: { revokedAt: expect.any(Date) },
     });
+  });
+
+  it('deleteAccount removes the user row (cascades to all owned data)', async () => {
+    await service.deleteAccount(5);
+
+    expect(prisma.user.deleteMany).toHaveBeenCalledWith({ where: { id: 5 } });
   });
 });

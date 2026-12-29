@@ -1,4 +1,5 @@
-﻿import { useLanguage } from '../../context/LanguageContext';
+﻿import { Link } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import './footerStyle.scss';
 
 const Footer = () => {
@@ -12,6 +13,11 @@ const Footer = () => {
                 <p>{t.footer.description}</p>
             </div>
             <div className='footer-bottom'>
+                <nav className='footer-legal-links'>
+                    <Link to='/privacy'>{t.footer.privacy}</Link>
+                    <span aria-hidden='true'>·</span>
+                    <Link to='/account-deletion'>{t.footer.deleteAccount}</Link>
+                </nav>
                 <p>{t.footer.copyright(new Date().getFullYear())}</p>
             </div>
         </footer>

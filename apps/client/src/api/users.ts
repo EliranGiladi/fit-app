@@ -23,6 +23,16 @@ export const login = async (data: IUser) => {
     }
 }
 
+export const deleteAccount = async () => {
+    try {
+        const response = await api.delete(`/users/me`);
+        return response.data;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+}
+
 export const logOut = async () => {
     try {
         const response = await api.delete(`/users/logout`);
