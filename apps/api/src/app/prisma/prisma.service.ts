@@ -6,7 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client';
-import { buildDatabaseUrl } from '../../database/database-url';
+import { buildPgConfig } from '../../database/database-url';
 
 /**
  * Single Prisma client for the Nest app (driver adapter: node-postgres).
@@ -20,7 +20,7 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(config: ConfigService) {
-    const url = buildDatabaseUrl({
+    const pgConfig = buildPgConfig({
       DB_HOST: config.get<string>('DB_HOST'),
       DB_PORT: String(config.get<number>('DB_PORT')),
       DB_USER: config.get<string>('DB_USER'),
@@ -28,10 +28,10 @@ export class PrismaService
       DB_NAME: config.get<string>('DB_NAME'),
       DB_SSL: config.get<string>('DB_SSL'),
     });
-    if (!url) {
+    if (!pgConfig) {
       throw new Error('Database config is incomplete (missing DB_USER / DB_PASSWORD)');
     }
-    super({ adapter: new PrismaPg({ connectionString: url }) });
+    super({ adapter: new PrismaPg(pgConfig) });
   }
 
   async onModuleInit(): Promise<void> {

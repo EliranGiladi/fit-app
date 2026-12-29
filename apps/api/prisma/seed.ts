@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client';
-import { buildDatabaseUrl } from '../src/database/database-url';
+import { buildPgConfig } from '../src/database/database-url';
 
 const ADMIN_EMAIL = 'admin@fit.local';
 const BCRYPT_ROUNDS = 12;
@@ -18,12 +18,12 @@ async function main() {
     throw new Error('SEED_ADMIN_PASSWORD must be set in .env (min 8 chars) before seeding');
   }
 
-  const url = buildDatabaseUrl(process.env);
-  if (!url) {
+  const pgConfig = buildPgConfig(process.env);
+  if (!pgConfig) {
     throw new Error('DB_USER and DB_PASSWORD must be set in .env before seeding');
   }
 
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg(pgConfig) });
   try {
     const passwordHash = bcrypt.hashSync(password, BCRYPT_ROUNDS);
     await prisma.user.upsert({

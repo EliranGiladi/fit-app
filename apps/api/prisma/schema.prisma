@@ -11,7 +11,7 @@ datasource db {
 
 model User {
   id            Int            @id @default(autoincrement())
-  email         String         @unique(map: "ux_users_email") @db.VarChar(255)
+  email         String         @unique(map: "ux_fit_users_email") @db.VarChar(255)
   passwordHash  String         @map("password_hash") @db.VarChar(255)
   userRole      String         @default("user") @map("user_role") @db.VarChar(20)
   refreshTokens RefreshToken[]
@@ -20,7 +20,7 @@ model User {
   workouts      Workout[]
   weightLogs    WeightLog[]
 
-  @@map("users")
+  @@map("fit_users")
 }
 
 model RefreshToken {
@@ -28,17 +28,17 @@ model RefreshToken {
   userId    Int       @map("user_id")
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// SHA-256 hex of the opaque refresh token; the raw token is never stored
-  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  tokenHash String    @unique(map: "ux_fit_refresh_tokens_token_hash") @map("token_hash") @db.VarChar(64)
   expiresAt DateTime  @map("expires_at") @db.Timestamptz
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-  @@map("refresh_tokens")
+  @@map("fit_refresh_tokens")
 }
 
 model Profile {
   id               Int    @id @default(autoincrement())
-  userId           Int    @unique @map("user_id")
+  userId           Int    @unique(map: "ux_fit_profiles_user_id") @map("user_id")
   user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Current body weight, stored in the unit the user chose
   weight           Float  @default(70)
@@ -52,7 +52,7 @@ model Profile {
   /// Derived direction: lose | maintain | gain
   goal             String @default("maintain") @db.VarChar(10)
 
-  @@map("profiles")
+  @@map("fit_profiles")
 }
 
 model FoodLog {
@@ -65,8 +65,8 @@ model FoodLog {
   loggedOn  DateTime @map("logged_on") @db.Date
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  @@index([userId, loggedOn], map: "ix_food_logs_user_day")
-  @@map("food_logs")
+  @@index([userId, loggedOn], map: "ix_fit_food_logs_user_day")
+  @@map("fit_food_logs")
 }
 
 model Workout {
@@ -81,8 +81,8 @@ model Workout {
   performedOn     DateTime @map("performed_on") @db.Date
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  @@index([userId, performedOn], map: "ix_workouts_user_day")
-  @@map("workouts")
+  @@index([userId, performedOn], map: "ix_fit_workouts_user_day")
+  @@map("fit_workouts")
 }
 
 model WeightLog {
@@ -95,7 +95,7 @@ model WeightLog {
   loggedOn   DateTime @map("logged_on") @db.Date
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  @@unique([userId, loggedOn], map: "ux_weight_logs_user_day")
-  @@index([userId, loggedOn], map: "ix_weight_logs_user_day")
-  @@map("weight_logs")
+  @@unique([userId, loggedOn], map: "ux_fit_weight_logs_user_day")
+  @@index([userId, loggedOn], map: "ix_fit_weight_logs_user_day")
+  @@map("fit_weight_logs")
 }
