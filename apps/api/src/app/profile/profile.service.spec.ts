@@ -8,6 +8,10 @@ describe('ProfileService', () => {
     profile: {
       upsert: jest.Mock;
     };
+    weightLog: {
+      upsert: jest.Mock;
+    };
+    $transaction: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -15,6 +19,10 @@ describe('ProfileService', () => {
       profile: {
         upsert: jest.fn(),
       },
+      weightLog: {
+        upsert: jest.fn(),
+      },
+      $transaction: jest.fn(async (cb: (tx: typeof prisma) => Promise<unknown>) => cb(prisma)),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -136,6 +144,16 @@ describe('ProfileService', () => {
         weeklyChangeUnit: 'kg',
         goal: 'lose',
       },
+    });
+    expect(prisma.weightLog.upsert).toHaveBeenCalledWith({
+      where: { userId_loggedOn: { userId: 7, loggedOn: expect.any(Date) } },
+      create: {
+        userId: 7,
+        weight: 80,
+        weightUnit: 'kg',
+        loggedOn: expect.any(Date),
+      },
+      update: { weight: 80, weightUnit: 'kg' },
     });
     expect(updated.goal).toBe('lose');
   });

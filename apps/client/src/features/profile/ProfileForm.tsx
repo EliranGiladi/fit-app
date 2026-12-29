@@ -68,7 +68,7 @@ const ProfileForm = ({ profile, onSaved }: IProps) => {
             await updateProfile(payload);
             const calories = calcDailyAllowance(payload);
             toast.success(t.dashboard.profile.saved);
-            alert(`${t.dashboard.profile.dailyNeed} ${calories} ${t.dashboard.profile.perDay}`);
+            toast.info(`${t.dashboard.profile.dailyNeed} ${calories} ${t.dashboard.profile.perDay}`);
             await onSaved();
         } catch (error) {
             console.error(error);

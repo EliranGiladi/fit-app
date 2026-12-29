@@ -51,9 +51,15 @@ const ProgressGraph = ({
     const iw = W - m.left - m.right;
     const ih = H - m.top - m.bottom;
 
+    const parseDay = (day: string) => Date.parse(`${day}T00:00:00Z`);
+    const firstDay = logs.length > 0 ? parseDay(logs[0].logged_on) : 0;
+    const lastDay = logs.length > 0 ? parseDay(logs[logs.length - 1].logged_on) : 0;
+    const span = lastDay - firstDay;
+
+    // Space points by actual date so gaps between entries are visible.
     const xFor = (i: number) => {
-        if (logs.length <= 1) return m.left + iw / 2;
-        return m.left + (i / (logs.length - 1)) * iw;
+        if (logs.length <= 1 || span <= 0) return m.left + iw / 2;
+        return m.left + ((parseDay(logs[i].logged_on) - firstDay) / span) * iw;
     };
     const yFor = (v: number) => m.top + (1 - (v - yMin) / range) * ih;
 
@@ -149,12 +155,23 @@ const Progress = () => {
     const [unit, setUnit] = useState<WeightUnit>("kg");
 
     const load = useCallback(async () => {
+        let summary;
         try {
-            const [summary, weightLogs] = await Promise.all([getDailySummary(), getWeightLogs()]);
-            setProfile(summary.profile);
-            setLogs(weightLogs);
-            setWeight(String(summary.profile.weight));
-            setUnit(summary.profile.weight_unit);
+            summary = await getDailySummary();
+        } catch (error) {
+            console.error(error);
+            toast.error(t.progress.loadError);
+            setLoading(false);
+            return;
+        }
+
+        setProfile(summary.profile);
+        setWeight(String(summary.profile.weight));
+        setUnit(summary.profile.weight_unit);
+
+        // The page stays usable even if the weight history request fails.
+        try {
+            setLogs(await getWeightLogs());
         } catch (error) {
             console.error(error);
             toast.error(t.progress.loadError);
@@ -293,7 +310,7 @@ const Progress = () => {
                                             {[...logs].reverse().slice(0, 10).map((log) => (
                                                 <li key={log.id} className="panel-list-item">
                                                     <span className="panel-list-name">{log.logged_on}</span>
-                                                    <span className="panel-list-meta">
+                                                    <span className="panel-list-value">
                                                         {log.weight} {log.weight_unit}
                                                     </span>
                                                 </li>

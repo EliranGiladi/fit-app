@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ProfileOut, WeightUnit } from '@fit/types';
 import type { Profile } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { dateOnlyToUtc, todayIso } from '../config/date.util';
 import { deriveGoal } from '../summary/calorie-calculator';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
@@ -54,28 +55,42 @@ export class ProfileService {
 
   async update(userId: number, dto: UpdateProfileDto): Promise<ProfileOut> {
     const goal = goalFromDto(dto);
-    const profile = await this.prisma.profile.upsert({
-      where: { userId },
-      create: {
-        userId,
-        weight: dto.weight,
-        weightUnit: dto.weight_unit,
-        targetWeight: dto.target_weight,
-        targetWeightUnit: dto.target_weight_unit,
-        weeklyChange: dto.weekly_change,
-        weeklyChangeUnit: dto.weekly_change_unit,
-        goal,
-      },
-      update: {
-        weight: dto.weight,
-        weightUnit: dto.weight_unit,
-        targetWeight: dto.target_weight,
-        targetWeightUnit: dto.target_weight_unit,
-        weeklyChange: dto.weekly_change,
-        weeklyChangeUnit: dto.weekly_change_unit,
-        goal,
-      },
+    const loggedOn = dateOnlyToUtc(todayIso());
+
+    const profile = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.profile.upsert({
+        where: { userId },
+        create: {
+          userId,
+          weight: dto.weight,
+          weightUnit: dto.weight_unit,
+          targetWeight: dto.target_weight,
+          targetWeightUnit: dto.target_weight_unit,
+          weeklyChange: dto.weekly_change,
+          weeklyChangeUnit: dto.weekly_change_unit,
+          goal,
+        },
+        update: {
+          weight: dto.weight,
+          weightUnit: dto.weight_unit,
+          targetWeight: dto.target_weight,
+          targetWeightUnit: dto.target_weight_unit,
+          weeklyChange: dto.weekly_change,
+          weeklyChangeUnit: dto.weekly_change_unit,
+          goal,
+        },
+      });
+
+      // Keep the progress graph in sync with the current weight on the profile.
+      await tx.weightLog.upsert({
+        where: { userId_loggedOn: { userId, loggedOn } },
+        create: { userId, weight: dto.weight, weightUnit: dto.weight_unit, loggedOn },
+        update: { weight: dto.weight, weightUnit: dto.weight_unit },
+      });
+
+      return saved;
     });
+
     return toOut(profile);
   }
 }
