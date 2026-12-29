@@ -80,6 +80,10 @@ const ProgressGraph = ({
     const maxLabels = 7;
     const step = Math.max(1, Math.ceil(points.length / maxLabels));
 
+    if (logs.length === 0) {
+        return <p className="progress-empty-graph">{t.progress.noData}</p>;
+    }
+
     return (
         <div className="progress-graph">
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.progress.graphAria}>
@@ -111,7 +115,7 @@ const ProgressGraph = ({
                     {t.progress.targetLabel} {round1(target)} {unit}
                 </text>
 
-                {/* area-ish not needed; just line */}
+                {/* line */}
                 {points.length > 1 && <path d={linePath} className="pg-line" />}
 
                 {/* points */}
@@ -131,9 +135,6 @@ const ProgressGraph = ({
                     </g>
                 ))}
             </svg>
-            {logs.length === 0 && (
-                <p className="progress-empty-graph">{t.progress.noData}</p>
-            )}
         </div>
     );
 };
