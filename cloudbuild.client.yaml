@@ -1,0 +1,17 @@
+substitutions:
+  _IMAGE: us-west1-docker.pkg.dev/brides-app-223143/cloud-run-source-deploy/fit-client:latest
+  _API_URL: https://fit-api-792019574578.us-west1.run.app
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_IMAGE}
+      - --build-arg
+      - API_URL=${_API_URL}
+      - -f
+      - apps/client/Dockerfile
+      - .
+images:
+  - ${_IMAGE}

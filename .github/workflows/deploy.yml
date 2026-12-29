@@ -5,9 +5,10 @@ on:
     branches: [main]
 
 env:
-  PROJECT_ID: fit-app-223143
+  PROJECT_ID: brides-app-223143
   REGION: us-west1
   REPOSITORY: cloud-run-source-deploy
+  API_URL: https://fit-api-792019574578.us-west1.run.app
 
 jobs:
   deploy-client:
@@ -25,13 +26,14 @@ jobs:
       - name: Build & deploy client
         run: |
           IMAGE=us-west1-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/fit-client:${{ github.sha }}
-          gcloud builds submit --tag=$IMAGE --file=apps/client/Dockerfile .
+          gcloud builds submit --config=cloudbuild.client.yaml \
+            --substitutions=_IMAGE=$IMAGE,_API_URL=$API_URL .
           gcloud run deploy fit-client \
             --image=$IMAGE \
             --region=$REGION \
             --allow-unauthenticated \
             --min-instances=0 \
-            --max-instances=3 \
+            --max-instances=2 \
             --cpu-throttling \
             --port=80 \
             --quiet
@@ -51,13 +53,14 @@ jobs:
       - name: Build & deploy api
         run: |
           IMAGE=us-west1-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/fit-api:${{ github.sha }}
-          gcloud builds submit --tag=$IMAGE --file=apps/api/Dockerfile .
+          gcloud builds submit --config=cloudbuild.api.yaml \
+            --substitutions=_IMAGE=$IMAGE .
           gcloud run deploy fit-api \
             --image=$IMAGE \
             --region=$REGION \
             --allow-unauthenticated \
             --min-instances=0 \
-            --max-instances=3 \
+            --max-instances=2 \
             --cpu-throttling \
             --port=8080 \
             --quiet

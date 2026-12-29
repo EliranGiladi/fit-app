@@ -1,6 +1,7 @@
 .git
 .gitignore
 .nx
+.pgdata
 .vscode
 **/node_modules
 **/dist

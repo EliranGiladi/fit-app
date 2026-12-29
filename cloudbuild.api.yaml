@@ -1,0 +1,14 @@
+substitutions:
+  _IMAGE: us-west1-docker.pkg.dev/brides-app-223143/cloud-run-source-deploy/fit-api:latest
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_IMAGE}
+      - -f
+      - apps/api/Dockerfile
+      - .
+images:
+  - ${_IMAGE}
