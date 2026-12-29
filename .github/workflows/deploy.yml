@@ -7,7 +7,7 @@ on:
 env:
   PROJECT_ID: brides-app-223143
   REGION: us-west1
-  REPOSITORY: cloud-run-source-deploy
+  REPOSITORY: cloud-run-source-deploy-clean
   API_URL: https://fit-api-792019574578.us-west1.run.app
 
 jobs:
