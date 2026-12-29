@@ -47,10 +47,12 @@ import { PrismaService } from './prisma/prisma.service';
         signOptions: { expiresIn: config.get<string>('JWT_ACCESS_TTL') ?? '15m' },
       }),
     }),
-    // Baseline per-IP rate limiting; auth endpoints get stricter limits
+    // Baseline per-IP rate limiting. Every named throttler in this list applies
+    // to every route, so auth endpoints carry their own stricter `@Throttle`
+    // override instead (a second global named throttler would throttle the whole
+    // app to a few page refreshes per minute).
     ThrottlerModule.forRoot([
       { name: 'default', ttl: 60_000, limit: 100 },
-      { name: 'auth', ttl: 60_000, limit: 8 },
     ]),
   ],
   controllers: [

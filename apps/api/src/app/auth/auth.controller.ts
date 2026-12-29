@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsString, MinLength } from 'class-validator';
 import { AuthService, TokenPair } from './auth.service';
 import { Public } from './public.decorator';
@@ -55,6 +56,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 8 } })
   @Post('login')
   @HttpCode(200)
   async login(
@@ -67,6 +69,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 8 } })
   @Post('refresh')
   @HttpCode(200)
   async refresh(@Req() req: Request, @Res() res: Response): Promise<Response> {
@@ -80,6 +83,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 8 } })
   @Delete('logout')
   async logout(@Req() req: Request, @Res() res: Response): Promise<Response> {
     const raw = req.cookies?.['refresh_token'];
